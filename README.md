@@ -24,13 +24,11 @@ cp .env.example .env
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
-Verify the server is healthy:
+Verify the server is healthy and open `http://localhost:3000` for the Liquid Glass Web UI (`http://localhost:3000/docs` for the API reference):
 
 ```sh
 curl http://localhost:3000/health
 ```
-
-Open `http://localhost:3000/docs` for the interactive API reference.
 
 ## Local Bun Development
 
@@ -39,7 +37,14 @@ Requires [Bun](https://bun.sh) 1.2+.
 ```sh
 bun install
 cp .env.example .env
-bun run dev
+bun run db:seed # Optional demo trip (demo@meridian.local / MeridianDemo123!)
+bun run dev:api
+```
+
+In a second terminal, start the Vite web client (proxies `/api` and `/ws` to port `3000`):
+
+```sh
+bun run dev:web
 ```
 
 Run checks from the repository root:
@@ -48,6 +53,7 @@ Run checks from the repository root:
 bun run lint
 bun run typecheck
 bun test
+bun run build:web
 ```
 
 ## Monorepo Structure

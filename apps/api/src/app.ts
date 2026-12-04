@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { existsSync, statSync } from "node:fs";
+import { relative, resolve } from "node:path";
 import type { OpenAPIHono } from "@hono/zod-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { and, eq } from "drizzle-orm";
@@ -225,6 +227,43 @@ export function createApp(
       pageTitle: "Meridian API Reference",
     }),
   );
+
+  const webDistDir = deps.config.WEB_DIST_DIR;
+  const webIndexFile = webDistDir ? resolve(webDistDir, "index.html") : null;
+  if (webDistDir && webIndexFile && existsSync(webIndexFile)) {
+    app.get("*", async (c, next) => {
+      const reqPath = c.req.path;
+      if (
+        reqPath === "/health" ||
+        reqPath === "/docs" ||
+        reqPath === "/openapi.json" ||
+        reqPath.startsWith("/api/") ||
+        reqPath.startsWith("/ws/")
+      ) {
+        return next();
+      }
+
+      const trimmed = reqPath.replace(/^\/+/, "");
+      if (trimmed && !trimmed.includes("\0") && !trimmed.includes("..")) {
+        const candidate = resolve(webDistDir, trimmed);
+        const rel = relative(webDistDir, candidate);
+        if (rel && !rel.startsWith("..") && existsSync(candidate) && statSync(candidate).isFile()) {
+          const headers: Record<string, string> = {};
+          if (reqPath.startsWith("/assets/")) {
+            headers["Cache-Control"] = "public, max-age=31536000, immutable";
+          }
+          return new Response(Bun.file(candidate), { headers });
+        }
+      }
+
+      return new Response(Bun.file(webIndexFile), {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-cache",
+        },
+      });
+    });
+  }
 
   return app;
 }

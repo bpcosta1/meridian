@@ -17,5 +17,6 @@ jobs:
       - run: bun run lint
       - run: bun run typecheck
       - run: bun test
+      - run: bun run build:web
       - run: bun run openapi:export && git diff --exit-code -- packages/contracts
       - run: docker build -t meridian:ci .

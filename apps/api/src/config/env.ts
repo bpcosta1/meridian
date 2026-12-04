@@ -45,6 +45,7 @@ const rawEnvSchema = z.object({
   LLM_API_URL: z.string().url().optional(),
   LLM_API_KEY: z.string().optional(),
   LLM_MODEL: z.string().min(1).default("gpt-4o-mini"),
+  WEB_DIST_DIR: z.string().optional(),
 });
 
 export interface AppConfig {
@@ -75,6 +76,7 @@ export interface AppConfig {
   LLM_API_URL?: string;
   LLM_API_KEY?: string;
   LLM_MODEL: string;
+  WEB_DIST_DIR?: string;
 }
 
 function readOrBootstrapSecret(dataDir: string, filename: string, isMemoryDb: boolean): string {
@@ -120,6 +122,7 @@ export function loadConfig(overrides?: Record<string, string | undefined>): AppC
     "S3_SECRET_ACCESS_KEY",
     "LLM_API_URL",
     "LLM_API_KEY",
+    "WEB_DIST_DIR",
   ]) {
     if (merged[key] === "") {
       delete merged[key];
@@ -192,5 +195,6 @@ export function loadConfig(overrides?: Record<string, string | undefined>): AppC
     LLM_API_URL: parsed.LLM_API_URL?.replace(/\/$/, ""),
     LLM_API_KEY: parsed.LLM_API_KEY,
     LLM_MODEL: parsed.LLM_MODEL,
+    WEB_DIST_DIR: parsed.WEB_DIST_DIR ? resolve(parsed.WEB_DIST_DIR) : undefined,
   };
 }

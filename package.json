@@ -10,11 +10,14 @@
   ],
   "scripts": {
     "dev": "bun --filter @meridian/api dev",
-    "build": "bun --filter @meridian/api build",
+    "dev:api": "bun --filter @meridian/api dev",
+    "dev:web": "bun --filter @meridian/web dev",
+    "build:web": "bun --filter @meridian/web build",
+    "build": "bun --filter @meridian/api build && bun --filter @meridian/web build",
     "test": "bun --filter @meridian/api test",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "typecheck": "bun --filter @meridian/api typecheck",
+    "typecheck": "bun --filter @meridian/api typecheck && bun --filter @meridian/web typecheck",
     "db:generate": "bun --filter @meridian/api db:generate",
     "db:seed": "bun --filter @meridian/api db:seed",
     "openapi:export": "bun --filter @meridian/api openapi:export && bun --filter @meridian/contracts generate"
