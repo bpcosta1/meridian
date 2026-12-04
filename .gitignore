@@ -14,3 +14,11 @@ uploads/
 Thumbs.db
 *.log
 .turbo/
+**/.gradle/
+**/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+.idea/
+*.iml

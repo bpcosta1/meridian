@@ -56,11 +56,22 @@ bun test
 bun run build:web
 ```
 
+## Native Android Client
+
+Build the Jetpack Compose Android client (`apps/android/app/build/outputs/apk/debug/app-debug.apk`) via Gradle or Docker (`ghcr.io/cirruslabs/android-sdk:36`):
+
+```sh
+cd apps/android
+./gradlew testDebugUnitTest assembleDebug
+```
+
+See the [Android Client README](apps/android/README.md) for emulator and Tailscale setup.
+
 ## Monorepo Structure
 
 - `apps/api` - Hono + `@hono/zod-openapi` API server, Drizzle ORM + SQLite migrations, realtime hub, and geo/ingest services
-- `apps/web` - Web client workspace (Tailwind v4, MapLibre GL JS, `@meridian/contracts`)
-- `apps/android` - Native Android client workspace (MapLibre `TextureView`, AGSL Liquid Glass, Room offline sync)
+- `apps/web` - Liquid Glass React + MapLibre web client workspace (`@meridian/contracts`)
+- `apps/android` - Native Jetpack Compose Android client (MapLibre `TextureView`, AGSL Liquid Glass, Room offline delta sync)
 - `packages/contracts` - Exported OpenAPI 3.1 schema and generated TypeScript API types
 - `deploy` - Docker Compose profiles (`self-hosted` and `hosted` + MinIO) and Caddy reverse proxy template
 - `docs` - Operational and architectural guides

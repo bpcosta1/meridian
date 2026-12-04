@@ -20,3 +20,16 @@ jobs:
       - run: bun run build:web
       - run: bun run openapi:export && git diff --exit-code -- packages/contracts
       - run: docker build -t meridian:ci .
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run Android unit tests and build debug APK
+        working-directory: apps/android
+        run: ./gradlew testDebugUnitTest assembleDebug
