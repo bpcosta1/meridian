@@ -1,0 +1,31 @@
+services:
+  meridian:
+    build: ..
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    env_file: [../.env]
+    environment:
+      DATA_DIR: /app/data
+      UPLOADS_DIR: /app/uploads
+    volumes:
+      - meridian_data:/app/data
+      - meridian_uploads:/app/uploads
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  meridian_data:
+  meridian_uploads:

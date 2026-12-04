@@ -1,0 +1,25 @@
+{
+  "name": "meridian",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source self-hosted and hosted-ready map-first trip planner platform",
+  "license": "AGPL-3.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun --filter @meridian/api dev",
+    "build": "bun --filter @meridian/api build",
+    "test": "bun --filter @meridian/api test",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "bun --filter @meridian/api typecheck",
+    "db:generate": "bun --filter @meridian/api db:generate",
+    "db:seed": "bun --filter @meridian/api db:seed",
+    "openapi:export": "bun --filter @meridian/api openapi:export && bun --filter @meridian/contracts generate"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10"
+  }
+}

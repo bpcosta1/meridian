@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+data/
+uploads/
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+Thumbs.db
+*.log
+.turbo/

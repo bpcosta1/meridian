@@ -1,0 +1,1 @@
+export { createBookingsRouter } from "./routes";

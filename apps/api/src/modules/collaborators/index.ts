@@ -1,0 +1,1 @@
+export { createCollaboratorsRouter } from "./routes";

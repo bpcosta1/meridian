@@ -1,0 +1,14 @@
+# Replace {$APP_DOMAIN} or set APP_DOMAIN in your Caddy environment.
+# Caddy provisions TLS certificates automatically and forwards WebSocket upgrades
+# for /ws/trips/:tripId without extra directives.
+
+{$APP_DOMAIN} {
+  encode zstd gzip
+
+  reverse_proxy meridian:3000 {
+    header_up Host {host}
+    header_up X-Real-IP {remote_host}
+    header_up X-Forwarded-For {remote_host}
+    header_up X-Forwarded-Proto {scheme}
+  }
+}
