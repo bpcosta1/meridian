@@ -38,19 +38,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed right-4 bottom-4 z-[60] flex max-w-sm flex-col gap-2"
+        className="pointer-events-none fixed right-4 bottom-24 z-[60] flex max-w-sm flex-col gap-2 sm:bottom-6"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="glass-pill pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium"
+            className="liquid-chrome pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium"
           >
             {toast.kind === "success" ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--glass-success)]" />
             ) : toast.kind === "error" ? (
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+              <AlertCircle className="h-4 w-4 shrink-0 text-[var(--glass-danger)]" />
             ) : (
-              <Info className="h-4 w-4 shrink-0 text-sky-400" />
+              <Info className="h-4 w-4 shrink-0 text-[var(--glass-accent)]" />
             )}
             <span className="min-w-0 flex-1 leading-snug">{toast.message}</span>
             <button

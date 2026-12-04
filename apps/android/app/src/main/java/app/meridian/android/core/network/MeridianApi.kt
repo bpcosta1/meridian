@@ -481,4 +481,86 @@ class MeridianApi(
                 setBody(IngestBody(text = text, dayId = dayId, autoCommit = autoCommit))
             }
         }
+
+    suspend fun getMe(): UserProfile =
+        authorized { token, url ->
+            httpClient.get("$url/api/v1/auth/me") {
+                withAuth(token)
+            }
+        }
+
+    suspend fun updateProfile(name: String?, homeCurrency: String?): UserProfile {
+        val updated: UserProfile = authorized { token, url ->
+            httpClient.patch("$url/api/v1/auth/me") {
+                withAuth(token)
+                contentType(ContentType.Application.Json)
+                setBody(
+                    UpdateProfileBody(
+                        name = name?.trim()?.takeIf { it.isNotEmpty() },
+                        homeCurrency = homeCurrency?.trim()?.uppercase()?.takeIf { it.length == 3 },
+                    ),
+                )
+            }
+        }
+        sessionStore.updateCachedUser(updated)
+        return updated
+    }
+
+    suspend fun changePassword(currentPassword: String, newPassword: String) {
+        authorized<OkResponse> { token, url ->
+            httpClient.post("$url/api/v1/auth/change-password") {
+                withAuth(token)
+                contentType(ContentType.Application.Json)
+                setBody(ChangePasswordBody(currentPassword = currentPassword, newPassword = newPassword))
+            }
+        }
+    }
+
+    suspend fun listApiKeys(): List<ApiKeyDto> =
+        authorized<ApiKeyListResponse> { token, url ->
+            httpClient.get("$url/api/v1/auth/api-keys") {
+                withAuth(token)
+            }
+        }.apiKeys
+
+    suspend fun createApiKey(name: String, expiresInDays: Int? = null): CreateApiKeyResponse =
+        authorized { token, url ->
+            httpClient.post("$url/api/v1/auth/api-keys") {
+                withAuth(token)
+                contentType(ContentType.Application.Json)
+                setBody(CreateApiKeyBody(name = name.trim(), expiresInDays = expiresInDays))
+            }
+        }
+
+    suspend fun revokeApiKey(keyId: String) {
+        authorized<OkResponse> { token, url ->
+            httpClient.delete("$url/api/v1/auth/api-keys/$keyId") {
+                withAuth(token)
+            }
+        }
+    }
+
+    suspend fun getAdminSettings(): AdminSettingsDto =
+        authorized { token, url ->
+            httpClient.get("$url/api/v1/admin/settings") {
+                withAuth(token)
+            }
+        }
+
+    suspend fun updateAdminSettings(
+        instanceName: String?,
+        registrationEnabled: Boolean?,
+    ): AdminSettingsDto =
+        authorized { token, url ->
+            httpClient.patch("$url/api/v1/admin/settings") {
+                withAuth(token)
+                contentType(ContentType.Application.Json)
+                setBody(
+                    UpdateAdminSettingsBody(
+                        instanceName = instanceName?.trim()?.takeIf { it.isNotEmpty() },
+                        registrationEnabled = registrationEnabled,
+                    ),
+                )
+            }
+        }
 }

@@ -24,10 +24,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -165,7 +165,7 @@ fun BudgetTab(
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.ReceiptLong,
+                                imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
                                 contentDescription = null,
                                 tint = palette.textMuted,
                                 modifier = Modifier.size(28.dp),
@@ -267,7 +267,7 @@ private fun TripBudgetCard(
                         .height(8.dp)
                         .clip(CircleShape),
                     color = if (overBudget) palette.danger else palette.accent,
-                    trackColor = palette.glassBorder,
+                    trackColor = palette.borderSubtle,
                     strokeCap = StrokeCap.Round,
                 )
 
@@ -520,12 +520,12 @@ private fun ExpenseCard(
                         val pillBg = if (split.settled) {
                             palette.success.copy(alpha = 0.16f)
                         } else {
-                            palette.surface.copy(alpha = 0.55f)
+                            palette.background
                         }
                         val pillBorder = if (split.settled) {
                             palette.success.copy(alpha = 0.55f)
                         } else {
-                            palette.glassBorder
+                            palette.borderSubtle
                         }
                         val textColor = if (split.settled) palette.success else palette.textSecondary
 
@@ -593,7 +593,7 @@ private fun AddExpenseSheet(
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = palette.accent,
-        unfocusedBorderColor = palette.glassBorder,
+        unfocusedBorderColor = palette.borderSubtle,
         focusedTextColor = palette.textPrimary,
         unfocusedTextColor = palette.textPrimary,
         cursorColor = palette.accent,
@@ -832,7 +832,7 @@ private fun AddExpenseSheet(
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp,
-                            color = if (palette.isDark) Color(0xFF04131F) else Color.White,
+                            color = palette.inkOnPrimary,
                         )
                     }
                     Text("Save Expense", fontWeight = FontWeight.SemiBold)
@@ -854,10 +854,10 @@ private fun BudgetChip(
     Box(
         modifier = Modifier
             .clip(CircleShape)
-            .background(if (selected) palette.accentSurface else palette.glassCardTint)
+            .background(if (selected) palette.accentSurface else palette.surface)
             .border(
                 width = 1.dp,
-                color = if (selected) palette.accent.copy(alpha = 0.85f) else palette.glassBorder,
+                color = if (selected) palette.accent.copy(alpha = 0.85f) else palette.borderSubtle,
                 shape = CircleShape,
             )
             .clickable(onClick = onClick)

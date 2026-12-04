@@ -167,3 +167,18 @@ fun initialsFromName(name: String): String {
         else -> "${parts.first().first()}${parts.last().first()}".uppercase(Locale.US)
     }
 }
+
+fun friendlyErrorMessage(t: Throwable): String {
+    val raw = t.message.orEmpty()
+    val lower = raw.lowercase(Locale.US)
+    return when {
+        "10.0.2.2" in raw && ("timeout" in lower || "connect" in lower) ->
+            "10.0.2.2 only works on the Android Emulator. Enter your Tailscale or server IP."
+        "connect timeout" in lower || "failed to connect" in lower || "econnrefused" in lower ->
+            "Could not reach server. Check the URL, port, and Tailscale or network connection."
+        "unable to resolve host" in lower || "unknownhost" in lower ->
+            "Server hostname not found. Check your Server URL."
+        raw.isNotBlank() -> raw.substringBefore("\n").take(140)
+        else -> "Something went wrong. Please try again."
+    }
+}

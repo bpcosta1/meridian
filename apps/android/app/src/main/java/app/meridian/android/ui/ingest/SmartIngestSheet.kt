@@ -86,7 +86,7 @@ fun SmartIngestSheet(
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = palette.accent,
-        unfocusedBorderColor = palette.glassBorder,
+        unfocusedBorderColor = palette.borderSubtle,
         focusedTextColor = palette.textPrimary,
         unfocusedTextColor = palette.textPrimary,
         cursorColor = palette.accent,
@@ -316,7 +316,7 @@ fun SmartIngestSheet(
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp,
-                            color = if (palette.isDark) Color(0xFF04131F) else Color.White,
+                            color = palette.inkOnPrimary,
                         )
                     }
                     Text("Add to Trip", fontWeight = FontWeight.SemiBold)
@@ -450,10 +450,10 @@ private fun IngestDayChip(
     Box(
         modifier = Modifier
             .clip(CircleShape)
-            .background(if (selected) palette.accentSurface else palette.glassCardTint)
+            .background(if (selected) palette.accentSurface else palette.surface)
             .border(
                 width = 1.dp,
-                color = if (selected) palette.accent.copy(alpha = 0.85f) else palette.glassBorder,
+                color = if (selected) palette.accent.copy(alpha = 0.85f) else palette.borderSubtle,
                 shape = CircleShape,
             )
             .clickable(onClick = onClick)

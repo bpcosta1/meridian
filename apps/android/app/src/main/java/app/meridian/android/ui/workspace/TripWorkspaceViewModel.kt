@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import app.meridian.android.AppContainer
 import app.meridian.android.core.config.SessionStore
+import app.meridian.android.core.network.BookingDto
 import app.meridian.android.core.network.ChecklistItemDto
 import app.meridian.android.core.network.CoordinateDto
 import app.meridian.android.core.network.CreateBookingBody
@@ -52,6 +53,7 @@ sealed interface DayFilter {
 
 data class WorkspaceUiState(
     val trips: List<TripListItemDto> = emptyList(),
+    val allBookings: List<BookingDto> = emptyList(),
     val activeTripId: String? = null,
     val bundle: TripBundle? = null,
     val activeDayFilter: DayFilter = DayFilter.All,
@@ -92,6 +94,7 @@ class TripWorkspaceViewModel(
 
     init {
         observeTripList()
+        observeAllBookings()
         observeRealtimeState()
         observeRealtimeEvents()
         bootstrap()
@@ -101,6 +104,14 @@ class TripWorkspaceViewModel(
         viewModelScope.launch {
             repo.observeTrips().collect { trips ->
                 _uiState.update { it.copy(trips = trips) }
+            }
+        }
+    }
+
+    private fun observeAllBookings() {
+        viewModelScope.launch {
+            repo.observeAllBookings().collect { bookings ->
+                _uiState.update { it.copy(allBookings = bookings) }
             }
         }
     }
@@ -152,6 +163,9 @@ class TripWorkspaceViewModel(
 
             if (targetId != null) {
                 selectTrip(targetId)
+                launch {
+                    repo.syncAllTrips(trips.filter { it.id != targetId })
+                }
             } else {
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -504,6 +518,32 @@ class TripWorkspaceViewModel(
                 _uiState.update { it.copy(statusMessage = t.message ?: "Could not add place") }
             }
         }
+    }
+
+    suspend fun savePlaceToTrip(tripId: String, place: GeoPlaceDto): Result<Unit> {
+        return try {
+            val created = repo.createStop(
+                tripId = tripId,
+                body = CreateStopBody(
+                    dayId = null,
+                    name = place.name,
+                    category = place.category,
+                    address = place.address,
+                    lat = place.lat,
+                    lng = place.lng,
+                    externalPlaceId = place.externalPlaceId,
+                ),
+            )
+            _uiState.update { it.copy(statusMessage = "Saved ${created.name}") }
+            Result.success(Unit)
+        } catch (t: Throwable) {
+            if (t is CancellationException) throw t
+            Result.failure(t)
+        }
+    }
+
+    fun setStatusMessage(message: String) {
+        _uiState.update { it.copy(statusMessage = message) }
     }
 
     fun dropPinAt(lat: Double, lng: Double) {

@@ -31,7 +31,7 @@ data class SessionState(
     val serverUrl: String = BuildConfig.DEFAULT_SERVER_URL,
     val user: UserProfile? = null,
     val isAuthenticated: Boolean = false,
-    val darkTheme: Boolean = true,
+    val darkTheme: Boolean = false,
     val activeTripId: String? = null,
     val initialized: Boolean = false,
 )
@@ -87,7 +87,7 @@ class SessionStore(context: Context) {
                         serverUrl = normalizedUrl,
                         user = user,
                         isAuthenticated = user != null && (hasAccessToken || hasRefreshToken),
-                        darkTheme = prefs[Keys.DARK_THEME] ?: true,
+                        darkTheme = prefs[Keys.DARK_THEME] ?: false,
                         activeTripId = prefs[Keys.ACTIVE_TRIP_ID],
                         initialized = true,
                     )
@@ -147,6 +147,14 @@ class SessionStore(context: Context) {
             isAuthenticated = true,
             initialized = true,
         )
+    }
+
+    suspend fun updateCachedUser(user: UserProfile) {
+        val encoded = json.encodeToString(user)
+        appContext.meridianPrefs.edit { prefs ->
+            prefs[Keys.USER_JSON] = encoded
+        }
+        _sessionState.value = _sessionState.value.copy(user = user)
     }
 
     suspend fun clearSession() {

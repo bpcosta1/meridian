@@ -95,6 +95,11 @@ class TripSyncRepository(
             list.map { it.toListItemDto() }
         }
 
+    fun observeAllBookings(): Flow<List<BookingDto>> =
+        combine(dao.observeAllBookings(), flowOf(Unit)) { list, _ ->
+            list.map { it.toDto() }
+        }
+
     fun observeTripBundle(tripId: String): Flow<TripBundle?> {
         val coreFlow = combine(
             dao.observeTrip(tripId),
@@ -277,6 +282,14 @@ class TripSyncRepository(
         refreshTrips()
         syncTrip(copy.id, forceFull = true)
         return copy
+    }
+
+    suspend fun syncAllTrips(trips: List<TripListItemDto>) {
+        for (trip in trips) {
+            if (trip.archivedAt == null) {
+                runCatching { syncTrip(trip.id) }
+            }
+        }
     }
 
     suspend fun createDay(tripId: String, title: String? = null): DayDto {

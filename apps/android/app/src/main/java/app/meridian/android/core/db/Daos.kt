@@ -30,6 +30,9 @@ interface TripDao {
     @Query("SELECT * FROM bookings WHERE tripId = :tripId ORDER BY startsAt ASC, createdAt ASC")
     fun observeBookings(tripId: String): Flow<List<BookingEntity>>
 
+    @Query("SELECT * FROM bookings ORDER BY startsAt ASC, createdAt DESC")
+    fun observeAllBookings(): Flow<List<BookingEntity>>
+
     @Query("SELECT * FROM expenses WHERE tripId = :tripId ORDER BY incurredOn DESC, createdAt DESC")
     fun observeExpenses(tripId: String): Flow<List<ExpenseEntity>>
 

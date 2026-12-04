@@ -698,3 +698,55 @@ data class RealtimeEnvelope(
     val timestamp: String = "",
     val payload: JsonElement? = null,
 )
+
+@Serializable
+data class UpdateProfileBody(
+    val name: String? = null,
+    val homeCurrency: String? = null,
+)
+
+@Serializable
+data class ChangePasswordBody(
+    val currentPassword: String,
+    val newPassword: String,
+)
+
+@Serializable
+data class ApiKeyDto(
+    val id: String,
+    val name: String,
+    val keyPrefix: String,
+    val lastUsedAt: String? = null,
+    val expiresAt: String? = null,
+    val createdAt: String = "",
+)
+
+@Serializable
+data class ApiKeyListResponse(
+    val apiKeys: List<ApiKeyDto> = emptyList(),
+)
+
+@Serializable
+data class CreateApiKeyBody(
+    val name: String,
+    val expiresInDays: Int? = null,
+)
+
+@Serializable
+data class CreateApiKeyResponse(
+    val apiKey: ApiKeyDto,
+    val token: String,
+)
+
+@Serializable
+data class AdminSettingsDto(
+    val instanceName: String,
+    val registrationEnabled: Boolean,
+    val deploymentMode: String = "self-hosted",
+)
+
+@Serializable
+data class UpdateAdminSettingsBody(
+    val instanceName: String? = null,
+    val registrationEnabled: Boolean? = null,
+)

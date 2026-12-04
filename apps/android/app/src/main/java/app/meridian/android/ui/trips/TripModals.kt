@@ -255,6 +255,10 @@ fun TripSwitcherSheet(
 @Composable
 fun CreateTripSheet(
     defaultCurrency: String,
+    initialTitle: String = "",
+    initialDestination: String = "",
+    initialCenterLat: Double? = null,
+    initialCenterLng: Double? = null,
     onCreateTrip: suspend (TripCreateBody) -> Result<Unit>,
     onDismiss: () -> Unit,
 ) {
@@ -262,8 +266,8 @@ fun CreateTripSheet(
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    var title by remember { mutableStateOf("") }
-    var destination by remember { mutableStateOf("") }
+    var title by remember(initialTitle) { mutableStateOf(initialTitle) }
+    var destination by remember(initialDestination) { mutableStateOf(initialDestination) }
     var subtitle by remember { mutableStateOf("") }
     var startDate by remember { mutableStateOf("") }
     var endDate by remember { mutableStateOf("") }
@@ -276,7 +280,7 @@ fun CreateTripSheet(
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = palette.accent,
-        unfocusedBorderColor = palette.glassBorder,
+        unfocusedBorderColor = palette.borderSubtle,
         focusedTextColor = palette.textPrimary,
         unfocusedTextColor = palette.textPrimary,
         cursorColor = palette.accent,
@@ -462,6 +466,8 @@ fun CreateTripSheet(
                                     currency = currency.trim().uppercase(Locale.US).ifEmpty {
                                         defaultCurrency.ifBlank { "USD" }
                                     },
+                                    centerLat = initialCenterLat,
+                                    centerLng = initialCenterLng,
                                     budgetCents = parsedBudgetCents,
                                 ),
                             )
@@ -481,7 +487,7 @@ fun CreateTripSheet(
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp,
-                            color = if (palette.isDark) Color(0xFF04131F) else Color.White,
+                            color = palette.inkOnPrimary,
                         )
                     }
                     Text("Create Trip", fontWeight = FontWeight.SemiBold)
@@ -512,7 +518,7 @@ fun AccountSettingsSheet(
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = palette.accent,
-        unfocusedBorderColor = palette.glassBorder,
+        unfocusedBorderColor = palette.borderSubtle,
         focusedTextColor = palette.textPrimary,
         unfocusedTextColor = palette.textPrimary,
         cursorColor = palette.accent,

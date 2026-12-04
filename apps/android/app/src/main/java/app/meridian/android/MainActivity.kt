@@ -15,9 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.meridian.android.ui.auth.AuthScreen
+import app.meridian.android.ui.navigation.MeridianNavHost
 import app.meridian.android.ui.theme.LocalMeridianColors
 import app.meridian.android.ui.theme.MeridianTheme
-import app.meridian.android.ui.workspace.TripWorkspaceScreen
 import app.meridian.android.ui.workspace.TripWorkspaceViewModel
 import kotlinx.coroutines.launch
 
@@ -62,7 +62,10 @@ class MainActivity : ComponentActivity() {
                         val vm: TripWorkspaceViewModel = viewModel(
                             factory = TripWorkspaceViewModel.Factory(container),
                         )
-                        TripWorkspaceScreen(viewModel = vm)
+                        MeridianNavHost(
+                            viewModel = vm,
+                            api = container.api,
+                        )
                     }
                 }
             }

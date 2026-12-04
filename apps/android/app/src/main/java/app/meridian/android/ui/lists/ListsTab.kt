@@ -208,7 +208,7 @@ private fun ChecklistCard(
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = palette.accent,
-        unfocusedBorderColor = palette.glassBorder,
+        unfocusedBorderColor = palette.borderSubtle,
         focusedTextColor = palette.textPrimary,
         unfocusedTextColor = palette.textPrimary,
         cursorColor = palette.accent,
@@ -318,7 +318,7 @@ private fun ChecklistCard(
                                 colors = CheckboxDefaults.colors(
                                     checkedColor = palette.accent,
                                     uncheckedColor = palette.textMuted,
-                                    checkmarkColor = if (palette.isDark) Color(0xFF04131F) else Color.White,
+                                    checkmarkColor = palette.inkOnPrimary,
                                 ),
                             )
                             Text(
@@ -406,7 +406,7 @@ private fun NewChecklistSheet(
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = palette.accent,
-        unfocusedBorderColor = palette.glassBorder,
+        unfocusedBorderColor = palette.borderSubtle,
         focusedTextColor = palette.textPrimary,
         unfocusedTextColor = palette.textPrimary,
         cursorColor = palette.accent,
@@ -465,10 +465,10 @@ private fun NewChecklistSheet(
                     Box(
                         modifier = Modifier
                             .clip(CircleShape)
-                            .background(if (selected) palette.accentSurface else palette.glassCardTint)
+                            .background(if (selected) palette.accentSurface else palette.surface)
                             .border(
                                 width = 1.dp,
-                                color = if (selected) palette.accent.copy(alpha = 0.85f) else palette.glassBorder,
+                                color = if (selected) palette.accent.copy(alpha = 0.85f) else palette.borderSubtle,
                                 shape = CircleShape,
                             )
                             .clickable { kind = key }
@@ -488,8 +488,8 @@ private fun NewChecklistSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(palette.glassCardTint)
-                    .border(1.dp, palette.glassBorder, RoundedCornerShape(14.dp))
+                    .background(palette.surface)
+                    .border(1.dp, palette.borderSubtle, RoundedCornerShape(14.dp))
                     .clickable { isPersonal = !isPersonal }
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -505,7 +505,7 @@ private fun NewChecklistSheet(
                     checked = isPersonal,
                     onCheckedChange = { isPersonal = it },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = if (palette.isDark) Color(0xFF04131F) else Color.White,
+                        checkedThumbColor = palette.inkOnPrimary,
                         checkedTrackColor = palette.accent,
                     ),
                 )
@@ -564,7 +564,7 @@ private fun NewChecklistSheet(
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp,
-                            color = if (palette.isDark) Color(0xFF04131F) else Color.White,
+                            color = palette.inkOnPrimary,
                         )
                     }
                     Text("Create", fontWeight = FontWeight.SemiBold)

@@ -6,6 +6,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,13 +17,16 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -29,6 +35,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -90,6 +97,9 @@ fun ItineraryTab(
     onMoveStopUp: (StopDto) -> Unit,
     onMoveStopDown: (StopDto) -> Unit,
     onOptimizeDay: () -> Unit,
+    onSelectDayFilter: (DayFilter) -> Unit = {},
+    onAddDay: () -> Unit = {},
+    onDeleteDay: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalMeridianColors.current
@@ -134,25 +144,31 @@ fun ItineraryTab(
 
     val targetLabel = remember(activeDay) {
         if (activeDay != null) {
-            "Adding to Day ${activeDay.dayIndex}"
+            "Adding to Day ${activeDay.dayIndex + 1}"
         } else {
             "Adding to Unscheduled Inbox"
         }
     }
 
+    val inboxCount = remember(sortedStopsByDayId) {
+        sortedStopsByDayId[null].orEmpty().size
+    }
+
     LazyColumn(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(bottom = 24.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .navigationBarsPadding(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item(key = "geo-search") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = geoQuery,
                     onValueChange = onGeoQueryChange,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(16.dp),
                     placeholder = {
                         Text(
                             text = "Search places to add...",
@@ -190,13 +206,73 @@ fun ItineraryTab(
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = palette.textPrimary,
                         unfocusedTextColor = palette.textPrimary,
-                        focusedContainerColor = palette.glassCardTint,
-                        unfocusedContainerColor = palette.glassCardTint,
+                        focusedContainerColor = palette.surface,
+                        unfocusedContainerColor = palette.surface,
                         focusedBorderColor = palette.accent,
-                        unfocusedBorderColor = palette.glassBorder,
+                        unfocusedBorderColor = palette.borderSubtle,
                         cursorColor = palette.accent,
                     ),
                 )
+
+                // Inline Day Filter Chip Strip
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ItineraryDayFilterChip(
+                        label = "All",
+                        selected = activeDayFilter == DayFilter.All,
+                        dotColor = null,
+                        onClick = { onSelectDayFilter(DayFilter.All) },
+                    )
+                    ItineraryDayFilterChip(
+                        label = "Inbox ($inboxCount)",
+                        selected = activeDayFilter == DayFilter.Inbox,
+                        dotColor = Color(0xFF94A3B8),
+                        onClick = { onSelectDayFilter(DayFilter.Inbox) },
+                    )
+                    sortedDays.forEach { day ->
+                        val dayColor = parseHexColor(getDayColorHex(day.dayIndex, day.color))
+                        val dateHint = formatDateShort(day.date)
+                        val chipLabel = if (dateHint.isNotBlank()) {
+                            "Day ${day.dayIndex + 1} - $dateHint"
+                        } else {
+                            "Day ${day.dayIndex + 1}"
+                        }
+                        ItineraryDayFilterChip(
+                            label = chipLabel,
+                            selected = (activeDayFilter as? DayFilter.Day)?.dayId == day.id,
+                            dotColor = dayColor,
+                            onClick = { onSelectDayFilter(DayFilter.Day(day.id)) },
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(palette.surface)
+                            .border(1.dp, palette.borderSubtle, CircleShape)
+                            .clickable(onClick = onAddDay)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = "Add Day",
+                            tint = palette.accent,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Text(
+                            text = "Day",
+                            color = palette.textPrimary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
 
                 AnimatedVisibility(
                     visible = geoResults.isNotEmpty(),
@@ -216,7 +292,7 @@ fun ItineraryTab(
                             )
                             geoResults.forEachIndexed { idx, place ->
                                 if (idx > 0) {
-                                    HorizontalDivider(color = palette.glassBorder)
+                                    HorizontalDivider(color = palette.borderSubtle)
                                 }
                                 GeoSuggestionRow(
                                     place = place,
@@ -246,7 +322,7 @@ fun ItineraryTab(
                     item(key = "empty-all") {
                         EmptyItineraryCard(
                             title = "No stops yet",
-                            subtitle = "Search above or long-press the map to drop your first stop.",
+                            subtitle = "Search above or open the map to drop your first stop.",
                         )
                     }
                 } else {
@@ -258,12 +334,13 @@ fun ItineraryTab(
                                 day = day,
                                 dayColor = dayColor,
                                 stopCount = dayStops.size,
+                                onDeleteDay = onDeleteDay?.let { fn -> { fn(day.id) } },
                             )
                         }
                         if (dayStops.isEmpty()) {
                             item(key = "day-empty-${day.id}") {
                                 Text(
-                                    text = "No stops scheduled for Day ${day.dayIndex}",
+                                    text = "No stops scheduled for Day ${day.dayIndex + 1}",
                                     color = palette.textMuted,
                                     fontSize = 12.sp,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -338,8 +415,9 @@ fun ItineraryTab(
                 val dayColor = parseHexColor(getDayColorHex(activeDay?.dayIndex, activeDay?.color))
                 if (singleBucketStops.isEmpty()) {
                     item(key = "empty-day") {
+                        val dayNum = activeDay?.let { (it.dayIndex + 1).toString() }.orEmpty()
                         EmptyItineraryCard(
-                            title = "Day ${activeDay?.dayIndex ?: ""} has no stops",
+                            title = "Day $dayNum has no stops",
                             subtitle = "Search above or tap the map in Drop Pin mode to add a stop.",
                         )
                     }
@@ -402,6 +480,46 @@ fun ItineraryTab(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ItineraryDayFilterChip(
+    label: String,
+    selected: Boolean,
+    dotColor: Color?,
+    onClick: () -> Unit,
+) {
+    val palette = LocalMeridianColors.current
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(if (selected) palette.accentSurface else palette.surface)
+            .border(
+                width = if (selected) 1.5.dp else 1.dp,
+                color = if (selected) palette.accent else palette.borderSubtle,
+                shape = CircleShape,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (dotColor != null) {
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(dotColor),
+            )
+        }
+        Text(
+            text = label,
+            color = if (selected) palette.accent else palette.textSecondary,
+            fontSize = 12.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+        )
     }
 }
 
@@ -543,6 +661,7 @@ private fun DayGroupHeader(
     day: DayDto,
     dayColor: Color,
     stopCount: Int,
+    onDeleteDay: (() -> Unit)? = null,
 ) {
     val palette = LocalMeridianColors.current
     Row(
@@ -564,7 +683,7 @@ private fun DayGroupHeader(
                     .background(dayColor),
             )
             val titleParts = buildList {
-                add("Day ${day.dayIndex}")
+                add("Day ${day.dayIndex + 1}")
                 day.title?.takeIf { it.isNotBlank() }?.let { add(it) }
             }.joinToString(" - ")
             Text(
@@ -585,10 +704,28 @@ private fun DayGroupHeader(
                 )
             }
         }
-        LiquidGlassBadge(
-            label = "$stopCount",
-            color = dayColor,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            LiquidGlassBadge(
+                label = "$stopCount",
+                color = dayColor,
+            )
+            if (onDeleteDay != null) {
+                IconButton(
+                    onClick = onDeleteDay,
+                    modifier = Modifier.size(28.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.DeleteOutline,
+                        contentDescription = "Delete day",
+                        tint = palette.textMuted,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        }
     }
 }
 

@@ -2,12 +2,25 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, MapPin } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { api, extractApiError } from "../../lib/api";
+import { useAuth } from "../../lib/auth";
 import type { GeoPlace, Trip } from "../../lib/types";
 import { GlassButton, GlassInput, GlassModal } from "../glass/primitives";
 import { useToast } from "../glass/Toast";
 
+export interface CreateTripPrefill {
+  title?: string;
+  subtitle?: string;
+  destination?: string;
+  centerLat?: number | null;
+  centerLng?: number | null;
+  startDate?: string;
+  endDate?: string;
+  coverImageUrl?: string | null;
+}
+
 export interface CreateTripModalProps {
   open: boolean;
+  initialValues?: CreateTripPrefill | null;
   onClose: () => void;
   onCreated: (trip: Trip) => void;
 }
@@ -20,23 +33,43 @@ function getDefaultTimezone(): string {
   }
 }
 
-export function CreateTripModal({ open, onClose, onCreated }: CreateTripModalProps) {
+export function CreateTripModal({ open, initialValues, onClose, onCreated }: CreateTripModalProps) {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const { pushToast } = useToast();
+
+  const defaultCurrency = user?.homeCurrency || "USD";
 
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [destination, setDestination] = useState("");
   const [centerLat, setCenterLat] = useState<number | null>(null);
   const [centerLng, setCenterLng] = useState<number | null>(null);
+  const [coverImageUrl, setCoverImageUrl] = useState<string | null>(null);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState(defaultCurrency);
   const [budget, setBudget] = useState("");
   const [timezone, setTimezone] = useState(getDefaultTimezone);
 
   const [debouncedDest, setDebouncedDest] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setTitle(initialValues?.title ?? "");
+    setSubtitle(initialValues?.subtitle ?? "");
+    setDestination(initialValues?.destination ?? "");
+    setCenterLat(initialValues?.centerLat ?? null);
+    setCenterLng(initialValues?.centerLng ?? null);
+    setCoverImageUrl(initialValues?.coverImageUrl ?? null);
+    setStartDate(initialValues?.startDate ?? "");
+    setEndDate(initialValues?.endDate ?? "");
+    setCurrency(defaultCurrency);
+    setBudget("");
+    setTimezone(getDefaultTimezone());
+    setShowSuggestions(false);
+  }, [open, initialValues, defaultCurrency]);
 
   useEffect(() => {
     const trimmed = destination.trim();
@@ -70,9 +103,10 @@ export function CreateTripModal({ open, onClose, onCreated }: CreateTripModalPro
     setDestination("");
     setCenterLat(null);
     setCenterLng(null);
+    setCoverImageUrl(null);
     setStartDate("");
     setEndDate("");
-    setCurrency("USD");
+    setCurrency(defaultCurrency);
     setBudget("");
     setTimezone(getDefaultTimezone());
     setShowSuggestions(false);
@@ -92,6 +126,7 @@ export function CreateTripModal({ open, onClose, onCreated }: CreateTripModalPro
           destination: destination.trim() || null,
           centerLat,
           centerLng,
+          coverImageUrl,
           startDate: startDate || null,
           endDate: endDate || null,
           currency: cleanCurrency,
@@ -186,7 +221,7 @@ export function CreateTripModal({ open, onClose, onCreated }: CreateTripModalPro
             placeholder="Search a city or region..."
           />
           {centerLat !== null && centerLng !== null ? (
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-emerald-300">
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-[var(--glass-success)]">
               <MapPin className="h-3 w-3" />
               Map center pinned ({centerLat.toFixed(3)}, {centerLng.toFixed(3)})
             </p>
@@ -209,7 +244,7 @@ export function CreateTripModal({ open, onClose, onCreated }: CreateTripModalPro
                     key={`${place.externalPlaceId ?? place.name}-${idx}`}
                     type="button"
                     onClick={() => handleSelectPlace(place)}
-                    className="flex w-full items-start gap-2 rounded-xl px-2.5 py-2 text-left text-xs hover:bg-white/10"
+                    className="flex w-full items-start gap-2 rounded-xl px-2.5 py-2 text-left text-xs hover:bg-[var(--glass-bg-hover)]"
                   >
                     <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--glass-accent)]" />
                     <div className="min-w-0">

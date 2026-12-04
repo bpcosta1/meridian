@@ -80,10 +80,10 @@ fun StopDetailSheet(
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = palette.textPrimary,
         unfocusedTextColor = palette.textPrimary,
-        focusedContainerColor = palette.glassCardTint,
-        unfocusedContainerColor = palette.glassCardTint,
+        focusedContainerColor = palette.surface,
+        unfocusedContainerColor = palette.surface,
         focusedBorderColor = palette.accent,
-        unfocusedBorderColor = palette.glassBorder,
+        unfocusedBorderColor = palette.borderSubtle,
         focusedLabelColor = palette.accent,
         unfocusedLabelColor = palette.textMuted,
         cursorColor = palette.accent,
@@ -167,7 +167,7 @@ fun StopDetailSheet(
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = palette.glassCardTint,
+                                containerColor = palette.surface,
                                 labelColor = palette.textSecondary,
                                 selectedContainerColor = palette.accentSurface,
                                 selectedLabelColor = palette.accent,
@@ -175,7 +175,7 @@ fun StopDetailSheet(
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = isSelected,
-                                borderColor = palette.glassBorder,
+                                borderColor = palette.borderSubtle,
                                 selectedBorderColor = palette.accent,
                             ),
                         )
@@ -206,7 +206,7 @@ fun StopDetailSheet(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = palette.glassCardTint,
+                            containerColor = palette.surface,
                             labelColor = palette.textSecondary,
                             selectedContainerColor = palette.accentSurface,
                             selectedLabelColor = palette.accent,
@@ -214,7 +214,7 @@ fun StopDetailSheet(
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = inboxSelected,
-                            borderColor = palette.glassBorder,
+                            borderColor = palette.borderSubtle,
                             selectedBorderColor = palette.accent,
                         ),
                     )
@@ -223,9 +223,9 @@ fun StopDetailSheet(
                         val isSelected = selectedDayId == day.id
                         val dayColor = parseHexColor(getDayColorHex(day.dayIndex, day.color))
                         val chipLabel = if (!day.title.isNullOrBlank()) {
-                            "Day ${day.dayIndex} - ${day.title}"
+                            "Day ${day.dayIndex + 1} - ${day.title}"
                         } else {
-                            "Day ${day.dayIndex}"
+                            "Day ${day.dayIndex + 1}"
                         }
                         FilterChip(
                             selected = isSelected,
@@ -240,7 +240,7 @@ fun StopDetailSheet(
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = palette.glassCardTint,
+                                containerColor = palette.surface,
                                 labelColor = palette.textSecondary,
                                 selectedContainerColor = dayColor.copy(alpha = 0.22f),
                                 selectedLabelColor = dayColor,
@@ -248,7 +248,7 @@ fun StopDetailSheet(
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = isSelected,
-                                borderColor = palette.glassBorder,
+                                borderColor = palette.borderSubtle,
                                 selectedBorderColor = dayColor,
                             ),
                         )
@@ -318,7 +318,7 @@ fun StopDetailSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            HorizontalDivider(color = palette.glassBorder)
+            HorizontalDivider(color = palette.borderSubtle)
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -342,11 +342,11 @@ fun StopDetailSheet(
                     checked = visited,
                     onCheckedChange = { visited = it },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = if (palette.isDark) Color(0xFF04131F) else Color.White,
+                        checkedThumbColor = palette.inkOnPrimary,
                         checkedTrackColor = palette.success,
                         uncheckedThumbColor = palette.textMuted,
-                        uncheckedTrackColor = palette.glassCardTint,
-                        uncheckedBorderColor = palette.glassBorder,
+                        uncheckedTrackColor = palette.background,
+                        uncheckedBorderColor = palette.borderSubtle,
                     ),
                 )
             }

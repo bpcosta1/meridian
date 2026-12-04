@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Compass, Loader2, Moon, Sparkles, Sun } from
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { api, extractApiError } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { AUTH_HERO_IMAGE_URL } from "../../lib/covers";
 import { useTheme } from "../../lib/theme";
 import { GlassBadge, GlassButton, GlassInput, GlassPanel } from "../glass/primitives";
 
@@ -12,51 +13,6 @@ export interface AuthScreenProps {
 }
 
 type AuthMode = "login" | "register";
-
-function AmbientMapBackdrop() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden"
-      style={{
-        background:
-          "radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.22), transparent 44%), radial-gradient(circle at 82% 28%, rgba(167, 139, 250, 0.18), transparent 46%), radial-gradient(circle at 52% 82%, rgba(52, 211, 153, 0.14), transparent 50%), var(--canvas-bg)",
-      }}
-    >
-      <svg
-        aria-hidden="true"
-        className="h-full w-full opacity-20"
-        xmlns="http://www.w3.org/2000/svg"
-        width="100%"
-        height="100%"
-      >
-        <title>Decorative map background</title>
-        <defs>
-          <pattern id="meridian-grid" width="64" height="64" patternUnits="userSpaceOnUse">
-            <path
-              d="M 64 0 L 0 0 0 64"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="0.6"
-              className="text-sky-400/35"
-            />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#meridian-grid)" />
-        <path
-          d="M -80 420 Q 240 260 560 390 T 1280 280 T 1800 410"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeDasharray="6 6"
-          className="text-sky-400/50"
-        />
-        <circle cx="560" cy="390" r="6" className="fill-sky-400/60" />
-        <circle cx="1020" cy="320" r="5" className="fill-violet-400/60" />
-      </svg>
-    </div>
-  );
-}
 
 export function AuthScreen({ inviteToken, onSuccess }: AuthScreenProps) {
   const { login, register, meta } = useAuth();
@@ -138,47 +94,71 @@ export function AuthScreen({ inviteToken, onSuccess }: AuthScreenProps) {
   }
 
   return (
-    <div className="relative flex min-h-full w-full items-center justify-center overflow-y-auto px-4 py-8">
-      <AmbientMapBackdrop />
+    <div className="min-h-screen w-full bg-[var(--bg-canvas)]">
+      {/* Editorial Photo Hero */}
+      <div className="relative h-64 w-full overflow-hidden sm:h-72">
+        <img
+          src={AUTH_HERO_IMAGE_URL}
+          alt="Alpine mountain pass at golden hour"
+          className="h-full w-full object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-slate-950/55 via-slate-950/35 to-slate-950/75"
+        />
 
-      <div className="relative z-10 w-full max-w-md space-y-4">
+        {/* Top Floating Liquid Glass Brand & Theme Controls */}
+        <div className="relative z-10 mx-auto flex max-w-5xl items-center justify-between px-4 pt-5 sm:px-6">
+          <div className="liquid-chrome-hero flex items-center gap-2.5 px-3.5 py-1.5">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-white">
+              <Compass className="h-3.5 w-3.5" />
+            </span>
+            <span className="text-xs font-semibold tracking-wide text-white">
+              {meta?.instanceName || "Meridian"}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Light mode" : "Dark mode"}
+            className="liquid-chrome-hero flex h-9 w-9 items-center justify-center p-0"
+          >
+            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+        </div>
+
+        {/* Hero Headline */}
+        <div className="relative z-10 mx-auto max-w-md px-4 pt-6 text-center sm:pt-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80">
+            Collaborative Travel Studio
+          </p>
+          <h1 className="editorial-serif mt-1.5 text-3xl font-medium tracking-tight text-white sm:text-4xl">
+            Every journey has a story
+          </h1>
+        </div>
+      </div>
+
+      {/* Solid Rounded Editorial Auth Sheet */}
+      <div className="relative z-20 mx-auto -mt-8 w-full max-w-md px-4 pb-12">
         {inviteToken ? (
-          <div className="glass-pill flex items-center justify-center gap-2 px-4 py-2 text-center text-xs font-medium">
+          <div className="mb-3 flex items-center justify-center gap-2 rounded-full border border-[var(--glass-accent-border)] bg-[var(--card-bg)] px-4 py-2 text-center text-xs font-medium shadow-sm">
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--glass-accent)]" />
             <span>Sign in or create an account to automatically join the shared trip.</span>
           </div>
         ) : null}
 
-        <GlassPanel className="p-6 sm:p-7 space-y-5">
-          {/* Header */}
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/25 bg-sky-400/15 text-[var(--glass-accent)] shadow-inner">
-                <Compass className="h-6 w-6" />
-              </div>
-              <div>
-                <h1 className="text-lg font-semibold tracking-tight">
-                  {meta?.instanceName || "Meridian"}
-                </h1>
-                <p className="text-xs text-[var(--glass-text-muted)]">
-                  Self-hosted collaborative travel planner
-                </p>
-              </div>
-            </div>
-
-            <GlassButton
-              size="sm"
-              variant="ghost"
-              onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              title={theme === "dark" ? "Light mode" : "Dark mode"}
-              className="h-9 w-9 rounded-full p-0"
-            >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </GlassButton>
+        <GlassPanel className="space-y-5 p-6 sm:p-7">
+          <div className="space-y-1 text-center">
+            <h2 className="editorial-serif text-xl font-medium tracking-tight">
+              {mode === "register" ? "Create your account" : "Welcome back"}
+            </h2>
+            <p className="text-xs text-[var(--glass-text-muted)]">
+              Self-hosted itineraries, encrypted bookings, and shared budgets
+            </p>
           </div>
 
-          {/* Segmented Toggle */}
           {registrationEnabled ? (
             <div className="glass-segment w-full">
               <button
@@ -187,9 +167,9 @@ export function AuthScreen({ inviteToken, onSuccess }: AuthScreenProps) {
                   setMode("login");
                   setErrorMsg(null);
                 }}
-                className={`flex-1 rounded-full py-1.5 text-xs font-medium transition ${
+                className={`flex-1 rounded-full py-1.5 text-xs font-semibold transition ${
                   mode === "login"
-                    ? "bg-[var(--glass-bg-active)] text-[var(--glass-text)]"
+                    ? "bg-[var(--ink-primary)] text-[var(--ink-fg)] shadow-sm"
                     : "text-[var(--glass-text-muted)] hover:text-[var(--glass-text)]"
                 }`}
               >
@@ -201,9 +181,9 @@ export function AuthScreen({ inviteToken, onSuccess }: AuthScreenProps) {
                   setMode("register");
                   setErrorMsg(null);
                 }}
-                className={`flex-1 rounded-full py-1.5 text-xs font-medium transition ${
+                className={`flex-1 rounded-full py-1.5 text-xs font-semibold transition ${
                   mode === "register"
-                    ? "bg-[var(--glass-bg-active)] text-[var(--glass-text)]"
+                    ? "bg-[var(--ink-primary)] text-[var(--ink-fg)] shadow-sm"
                     : "text-[var(--glass-text-muted)] hover:text-[var(--glass-text)]"
                 }`}
               >
@@ -215,9 +195,9 @@ export function AuthScreen({ inviteToken, onSuccess }: AuthScreenProps) {
           {errorMsg ? (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3 py-2.5 text-xs text-rose-200"
+              className="flex items-start gap-2 rounded-xl border border-[var(--glass-danger-border)] bg-[var(--glass-danger-bg)] px-3 py-2.5 text-xs text-[var(--glass-danger)]"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           ) : null}
@@ -364,17 +344,15 @@ export function InviteAcceptView({ token, onAccepted, onCancel }: InviteAcceptVi
   }, [token, onAccepted, queryClient]);
 
   return (
-    <div className="relative flex min-h-full w-full items-center justify-center px-4 py-8">
-      <AmbientMapBackdrop />
-
-      <GlassPanel className="relative z-10 w-full max-w-md p-7 text-center space-y-4">
+    <div className="flex min-h-screen w-full items-center justify-center bg-[var(--bg-canvas)] px-4 py-8">
+      <GlassPanel className="w-full max-w-md space-y-4 p-7 text-center">
         {status === "loading" ? (
           <>
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-sky-400/15 text-[var(--glass-accent)]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--glass-accent-border)] bg-[var(--glass-accent-bg)] text-[var(--glass-accent)]">
               <Loader2 className="h-6 w-6 animate-spin" />
             </div>
             <div className="space-y-1">
-              <h2 className="text-base font-semibold">Joining Trip...</h2>
+              <h2 className="editorial-serif text-lg font-medium">Joining Trip...</h2>
               <p className="text-xs text-[var(--glass-text-muted)]">
                 Verifying your invitation and setting up collaborator access.
               </p>
@@ -384,11 +362,11 @@ export function InviteAcceptView({ token, onAccepted, onCancel }: InviteAcceptVi
 
         {status === "success" && acceptedResult ? (
           <>
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-400/35 bg-emerald-500/15 text-emerald-300">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--glass-success-border)] bg-[var(--glass-success-bg)] text-[var(--glass-success)]">
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-base font-semibold">
+              <h2 className="editorial-serif text-lg font-medium">
                 {acceptedResult.alreadyMember ? "Already a Collaborator" : "Invitation Accepted"}
               </h2>
               <div className="flex justify-center">
@@ -412,11 +390,11 @@ export function InviteAcceptView({ token, onAccepted, onCancel }: InviteAcceptVi
 
         {status === "error" ? (
           <>
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-400/35 bg-rose-500/15 text-rose-300">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--glass-danger-border)] bg-[var(--glass-danger-bg)] text-[var(--glass-danger)]">
               <AlertCircle className="h-6 w-6" />
             </div>
             <div className="space-y-1">
-              <h2 className="text-base font-semibold">Invitation Unavailable</h2>
+              <h2 className="editorial-serif text-lg font-medium">Invitation Unavailable</h2>
               <p className="text-xs text-[var(--glass-text-muted)]">
                 {errorMsg ?? "This invite link could not be accepted."}
               </p>
