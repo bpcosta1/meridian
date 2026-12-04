@@ -400,11 +400,14 @@ export function TripMap({
       const isInbox = stop.dayId === null;
       const catLabel = STOP_CATEGORY_META[stop.category]?.label ?? "Place";
 
-      const wrapper = document.createElement("div");
-      wrapper.style.position = "relative";
-      wrapper.style.display = "flex";
-      wrapper.style.alignItems = "center";
-      wrapper.style.justifyContent = "center";
+      const markerRoot = document.createElement("div");
+      markerRoot.style.zIndex = isSelected ? "10" : "1";
+
+      const inner = document.createElement("div");
+      inner.style.position = "relative";
+      inner.style.display = "flex";
+      inner.style.alignItems = "center";
+      inner.style.justifyContent = "center";
 
       if (isSelected) {
         const pulse = document.createElement("span");
@@ -415,7 +418,7 @@ export function TripMap({
         pulse.style.border = `2px solid ${color}`;
         pulse.style.background = `${color}33`;
         pulse.style.pointerEvents = "none";
-        wrapper.appendChild(pulse);
+        inner.appendChild(pulse);
       }
 
       const btn = document.createElement("button");
@@ -474,9 +477,10 @@ export function TripMap({
         onSelectStopRef.current(stop.id);
       });
 
-      wrapper.appendChild(btn);
+      inner.appendChild(btn);
+      markerRoot.appendChild(inner);
 
-      const marker = new Marker({ element: wrapper, anchor: "center" })
+      const marker = new Marker({ element: markerRoot, anchor: "center" })
         .setLngLat([stop.lng, stop.lat])
         .addTo(map);
 
