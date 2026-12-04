@@ -250,6 +250,14 @@ body,
   background: rgba(148, 163, 184, 0.48);
 }
 
+.glass-no-scrollbar {
+  scrollbar-width: none;
+}
+
+.glass-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* MapLibre GL overrides to match Liquid Glass aesthetic */
 .maplibregl-map .maplibregl-ctrl-attrib {
   background: var(--glass-bg);

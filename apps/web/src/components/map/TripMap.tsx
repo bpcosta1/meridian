@@ -6,7 +6,9 @@ import {
   Map as MapLibreMap,
   type MapMouseEvent,
   Marker,
+  setWorkerUrl,
 } from "maplibre-gl";
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "../../lib/theme";
 import {
@@ -17,6 +19,8 @@ import {
   type Stop,
 } from "../../lib/types";
 import { GlassButton, GlassPill } from "../glass/primitives";
+
+setWorkerUrl(maplibreWorkerUrl);
 
 const DEFAULT_CENTER: [number, number] = [-9.1393, 38.7223];
 const DARK_STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
@@ -505,7 +509,7 @@ export function TripMap({
         </div>
       ) : null}
 
-      <div className="pointer-events-none fixed right-4 bottom-4 z-20 flex flex-col items-end gap-2">
+      <div className="pointer-events-none fixed right-3 bottom-12 z-20 flex flex-col items-end gap-2">
         <GlassPill className="pointer-events-auto flex items-center gap-1 p-1.5">
           <GlassButton
             size="sm"

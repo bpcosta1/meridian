@@ -314,7 +314,7 @@ export function TopBar({
       {/* Center pill: Day Scrubber + Weather */}
       {activeTripRecord ? (
         <GlassPill className="pointer-events-auto order-3 flex max-w-full items-center gap-1.5 px-2 py-1.5 lg:order-2 lg:max-w-[54vw]">
-          <div className="glass-scroll flex items-center gap-1 overflow-x-auto">
+          <div className="glass-no-scrollbar flex items-center gap-1 overflow-x-auto">
             <button
               type="button"
               onClick={() => onSelectDay("all")}

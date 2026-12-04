@@ -256,6 +256,10 @@ export function createApp(
         }
       }
 
+      if (reqPath.startsWith("/assets/")) {
+        return next();
+      }
+
       return new Response(Bun.file(webIndexFile), {
         headers: {
           "Content-Type": "text/html; charset=utf-8",
